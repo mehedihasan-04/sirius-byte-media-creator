@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sirius Byte Media Creator</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#111c24;--muted:#5b6b77;--line:#dbe2e7;--accent:#0e6e78;--soft:#e4f2f3;--on:#fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1216;--card:#141d23;--ink:#e8eef2;--muted:#9aabb6;--line:#2b3a43;--accent:#5cc8d1;--soft:#173239;--on:#062326}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,"Noto Sans Bengali",sans-serif}
+main{max-width:1200px;margin:auto;padding:24px 16px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr);align-items:start}
+main>h1,main>section:first-of-type{grid-column:1/-1;margin:0}
+@media(min-width:900px){main{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 6px 20px #0000000d}
+h1{font-size:26px;letter-spacing:-.02em}h2{margin:0 0 12px;font-size:18px}
+p{color:var(--muted)}
+label{display:block;margin-top:12px;font-weight:600;font-size:13px}
+input,select,textarea,button{width:100%;font:inherit;font-weight:400;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{resize:vertical;margin-top:8px}
+button{cursor:pointer;margin-top:10px;font-weight:600}
+button:hover{border-color:var(--accent)}button:disabled{opacity:.5}
+.go,button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row button{width:auto;flex:1}
+audio{width:100%;margin-top:12px}
+.pick{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:12px}
+.list{max-height:380px;overflow:auto}
+.head{position:sticky;top:0;z-index:1;background:var(--card);padding:8px 0}.head button{margin:0 0 8px}
+.voice{border-top:1px solid var(--line);padding:8px 0}.voice span{flex:1 1 100%}
+.voice button{flex:0 0 auto;margin:0}
+.mini{flex:1;min-width:130px;width:auto;height:36px;margin:0}
+.cue{display:flex;gap:12px;text-align:left;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0}
+.cue time{color:var(--muted);font-variant-numeric:tabular-nums}
+.cue.on{background:var(--soft)}
+#cues{max-height:300px;overflow:auto;margin-top:8px}
+#caption{min-height:3.2em;margin:8px 0;padding:10px;border-radius:10px;background:#000;color:#fff;text-align:center}
+dialog{width:min(90vw,420px);border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}dialog::backdrop{background:#0008}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+:root{accent-color:var(--accent)}
+main{max-width:760px;grid-template-columns:minmax(0,1fr)!important}
+button,.drop{transition:background .2s,border-color .2s,transform .1s}button:active:enabled{transform:scale(.98)}
+.tabs{display:flex;gap:8px}.tabs button{margin:0}
+input[type=range]{padding:0;border:0}label output{float:right;color:var(--muted)}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center}.drop.over{border-color:var(--accent);background:var(--soft)}
+canvas{width:100%;height:64px;cursor:pointer;display:block}progress{width:100%}
+.cue{align-items:baseline;padding:8px;cursor:pointer}.cue span{flex:1}
+.checks label{display:flex;gap:10px;font-weight:400}.checks input{width:auto}
+[hidden]{display:none!important}
+/* glass theme */
+:root{--card:#ffffff8c;--line:#4a5a8033;--solid:#fff;--blob1:#8fd8e6;--blob2:#c3b5f5;--blob3:#f7c4d8}
+@media(prefers-color-scheme:dark){:root{--card:#ffffff12;--line:#ffffff26;--solid:#17222b;--blob1:#0f5560;--blob2:#37296b;--blob3:#5a2444}}
+body{min-height:100vh;background:radial-gradient(circle at 10% 10%,var(--blob1),transparent 45%),radial-gradient(circle at 90% 20%,var(--blob2),transparent 45%),radial-gradient(circle at 60% 95%,var(--blob3),transparent 50%),var(--bg);background-attachment:fixed}
+section,aside,dialog{background:var(--card);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line);border-radius:18px}
+option,optgroup,.head{background:var(--solid)}
+main{max-width:1080px}
+main>section:first-of-type{grid-column:auto}
+aside{padding:16px}aside h1{margin:0 0 12px;font-size:21px;line-height:1.25}
+.tabs{flex-wrap:wrap}.tabs button{flex:1;text-align:left}
+@media(min-width:800px){
+main{grid-template-columns:220px minmax(0,1fr)!important}
+main>section{grid-column:2}
+aside{grid-column:1;grid-row:1/span 4;position:sticky;top:16px;min-height:calc(100vh - 48px)}
+.tabs{flex-direction:column}.tabs button{flex:none}
+}
+/* studio layout */
+:root{--accent:#111318;--on:#fff;--soft:#1113180f;--blob1:#cfeaf0;--blob2:#e2dcfa;--blob3:#fbe3ec}
+@media(prefers-color-scheme:dark){:root{--accent:#f3f4f6;--on:#111318;--soft:#ffffff14;--blob1:#10343b;--blob2:#241c44;--blob3:#38182a}}
+main{max-width:1320px}
+h2{font-size:22px;letter-spacing:-.01em}
+.tabs button{border-color:transparent;background:transparent}.tabs button[aria-pressed=true]{background:var(--soft);color:var(--ink)}
+.group{margin:14px 0 6px;font-size:13px}
+.editor textarea{min-height:46vh;border:0;background:transparent;font-size:17px;padding:8px 0}
+.editor .go{border-radius:999px}
+#count{margin:0;text-align:right;font-size:13px}
+@media(min-width:1100px){
+#tts:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+.settings{border-left:1px solid var(--line);padding-left:20px}
+}
+</style>
+</head>
+<body>
+<main>
+<aside><h1>Sirius Byte Media Creator</h1>
+<p class="group">Playground</p><nav class="tabs" aria-label="Services"><button id="tab1" aria-pressed="true">Text to speech</button><button id="tab2" aria-pressed="false">Speech to text</button></nav></aside>
+<section>
+<label>Gemini API key (kept only while this page is open)<input id="key" type="password" autocomplete="off"></label>
+</section>
+
+<section id="tts">
+<h2>Text to speech</h2>
+<label>Language<select id="lang"><option value="">Auto detect</option></select></label>
+<textarea id="text" rows="5" placeholder="বাংলা বা English লিখুন। "></textarea>
+<label>Insert a tag<select id="moods"><option value="">Choose a tag</option></select></label>
+<p>The tag goes where your cursor is. An emotion lasts until the next emotion tag. You can also type your own, like [nervous].</p>
+<label hidden>Gender<select id="gender"><option>Female</option><option>Male</option></select></label>
+<label hidden>Voice<select id="voice"></select></label>
+<details class="pick"><summary>Voice: <strong id="chosen1">Kore (Female voice)</strong></summary><div id="list1" class="list"></div></details>
+<button id="pre1">Preview selected voice in my language</button>
+<label><input type="checkbox" id="two" style="width:auto"> Add a second speaker</label>
+<div id="second" hidden>
+<p>Start each line with A: (first voice) or B: (second voice).</p>
+<label hidden>Speaker B<select id="voice2"></select></label>
+<details class="pick"><summary>Speaker B: <strong id="chosen2">Puck (Male voice)</strong></summary><div id="list2" class="list"></div></details>
+<button id="pre2">Preview speaker B</button>
+</div>
+<label>Quality<select id="model"><option value="gemini-3.8-flash-tts">Best</option><option value="gemini-3.8-flash-lite-tts">Faster</option></select></label>
+<details class="pick"><summary>My cloned voice</summary>
+<p>Use two recordings of the same adult: 10–30 seconds of clear speech, and that person reading this aloud: “I am the owner of this voice and I consent to Google using this voice to create a synthetic voice model.” Bangla: “আমি এই ভয়েসের মালিক এবং আমি একটি সিন্থেটিক ভয়েস মডেল তৈরি করতে এই ভয়েস ব্যবহার করে Google-এর সাথে সম্মতি দিচ্ছি।”</p>
+<label>Voice sample<input type="file" id="ref" accept="audio/*"></label><label>Consent recording<input type="file" id="consent" accept="audio/*"></label>
+<button id="clone">Create cloned voice</button><p id="s4" role="status"></p></details>
+<details class="pick" open><summary>Voice settings</summary><label>Stability<output id="stabv">50</output><input type="range" id="stab" min="0" max="100" value="50" title="Low: expressive. High: steady."></label><label>Similarity<output id="simv">50</output><input type="range" id="sim" min="0" max="100" value="50" title="How closely to keep the voice character"></label><label>Clone strength<output id="strv">50</output><input type="range" id="str" min="0" max="100" value="50" title="How strongly to keep accent and habits"></label><p>Gemini has no exact numeric controls for these, so they guide the delivery style and the effect is approximate. 50 leaves the voice unchanged.</p><button id="reset">Reset to 50</button></details>
+<button class="go" id="speak">Create speech</button>
+<audio id="player" controls hidden></audio>
+<button id="wav" hidden>Download</button>
+<p id="s1" role="status"></p>
+</section>
+
+<section id="stt" hidden>
+<h2>Speech to text</h2>
+<label class="drop" id="drop">Drop an audio file here, or choose one<input id="file" type="file" accept="audio/*"></label>
+<div id="preview" hidden><canvas id="wave" width="700" height="64" aria-label="Waveform, click to seek"></canvas><audio id="source" controls></audio><p id="caption"></p></div>
+<label>Language in the audio<select id="heard"><option value="">Detect automatically</option></select></label>
+<label>Output file type<select id="type"><option value="TXT">TXT (plain text)</option><option value="SRT">SRT (subtitles)</option><option value="VTT">VTT (web subtitles)</option><option value="CSV">CSV (spreadsheet)</option><option value="JSON">JSON (data)</option></select></label>
+<button class="go" id="trans">Transcribe</button>
+<progress id="bar" value="0" max="1" hidden></progress>
+<p id="s2" role="status"></p>
+<div id="result" hidden>
+<h2>Subtitle preview</h2>
+<p>Tap a time to play it. Click the words to correct them.</p>
+<div id="cues"></div>
+<details><summary>File text</summary><textarea id="out" rows="8" readonly></textarea></details>
+<button id="save">Download</button>
+</div>
+</section>
+</main>
+<dialog id="dl">
+<h2>Download</h2><p>Choose one or more. Several files arrive together in one ZIP.</p>
+<div class="checks"><label><input type="checkbox" value="mp3" checked>MP3 audio</label><label><input type="checkbox" value="wav">WAV audio</label><label><input type="checkbox" value="srt" checked>SRT subtitles</label><label><input type="checkbox" value="vtt">VTT subtitles</label><label><input type="checkbox" value="txt">TXT text</label><label><input type="checkbox" value="json">JSON data</label><label><input type="checkbox" value="csv">CSV spreadsheet</label></div>
+<button class="go" id="get">Download selected</button><p id="s3" role="status"></p><button id="close">Close</button>
+</dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const events={laugh:"laugh",laughs:"laugh",sigh:"sigh",sighs:"sigh",cough:"cough",coughs:"cough",breath:"breath","short pause":"short pause",pause:"short pause"};
+for(const [group,tags] of [["Voice",["female","male"]],["Emotion",["neutral","happy","sad","excited","calm","angry","whispering"]],["Sounds and pauses",["laughs","sighs","cough","breath","pause"]]]){
+  const g=document.createElement("optgroup");g.label=group;
+  for(const tag of tags) g.append(new Option("["+tag+"]",tag));
+  $("moods").append(g);
+}
+$("moods").onchange=()=>{
+  const t=$("text"),tag=$("moods").value;
+  if(!tag) return;
+  t.setRangeText("["+tag+"] ",t.selectionStart,t.selectionEnd,"end");
+  $("moods").value="";t.focus();
+};
+function toParts(input){
+  const out=[];let style="",text="";
+  const flush=()=>{
+    if(text.replace(/<[^>]*>/g,"").trim()){
+      const part={text:text.trim()};
+      if(style) part.speech_metadata={style};
+      out.push(part);text="";
+    }
+  };
+  input.split(/(\[[^\]]*\])/).forEach(piece=>{
+    const m=piece.match(/^\[(.*)\]$/);
+    if(!m){text+=piece;return}
+    const tag=m[1].trim().toLowerCase();
+    if(Object.hasOwn(events,tag)) text+=" <"+events[tag]+"> ";
+    else{flush();style=tag==="neutral"?"":tag}
+  });
+  flush();
+  if(text.trim()&&out.length) out[out.length-1].text+=" "+text.trim();
+  return out;
+}
+const info={Female:"Kore Firm,Zephyr Bright,Leda Youthful,Aoede Breezy,Achernar Soft,Autonoe Bright,Callirrhoe Easy-going,Despina Smooth,Erinome Clear,Gacrux Mature,Laomedeia Upbeat,Pulcherrima Forward,Sulafat Warm,Vindemiatrix Gentle",
+Male:"Puck Upbeat,Charon Informative,Fenrir Excitable,Orus Firm,Achird Friendly,Algenib Gravelly,Algieba Smooth,Alnilam Firm,Enceladus Breathy,Iapetus Clear,Rasalgethi Informative,Sadachbia Lively,Sadaltager Knowledgeable,Schedar Even,Umbriel Easy-going,Zubenelgenubi Casual"};
+const voices={};
+for(const [g,list] of Object.entries(info)) voices[g]=list.split(",").map(x=>x.split(" ")[0]);
+const fill=()=>$("voice").replaceChildren(...voices[$("gender").value].map(v=>new Option(v+" ("+$("gender").value.toLowerCase()+")",v)));
+$("gender").onchange=fill;fill();
+for(const [g,list] of Object.entries(voices)) for(const v of list) $("voice2").add(new Option(v+" ("+g.toLowerCase()+")",v));
+$("voice2").value="Puck";
+$("two").onchange=()=>$("second").hidden=!$("two").checked;
+const langs={Bangla:"আপনার লেখা এখানে লিখুন",English:"Type your text here",Hindi:"अपना टेक्स्ट यहाँ लिखें",Arabic:"اكتب النص هنا",Urdu:"اپنا متن یہاں لکھیں",Spanish:"Escribe tu texto aquí",French:"Saisissez votre texte ici"};
+for(const l in langs){$("heard").add(new Option(l));$("lang").add(new Option(l))}
+$("text").placeholder="Type in any supported language";$("text").dir="auto";
+
+async function call(model,body){
+  const key=$("key").value.trim();
+  if(!key) throw new Error("Paste your API key at the top first.");
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    {method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
+  const d=await r.json();
+  if(!r.ok) throw new Error(d.error?.message||"Request failed ("+r.status+")");
+  const parts=d.candidates?.[0]?.content?.parts;
+  if(!parts) throw new Error("Nothing came back. Try different text or audio.");
+  return parts;
+}
+async function run(button,status,job){
+  button.disabled=true;status.textContent="Working…";
+  try{await job();status.textContent="Done."}
+  catch(e){status.textContent=e.message}
+  button.disabled=false;
+}
+
+const vc=name=>({voiceConfig:{prebuiltVoiceConfig:{voiceName:name}}});
+function tone(){
+  const pick=(id,lo,hi)=>{const v=+$(id).value;return v<35?lo:v>65?hi:""};
+  return [pick("stab","expressive, varied delivery","steady, consistent delivery"),pick("sim","relaxed, free interpretation of the voice","keep the speaker's natural timbre closely"),pick("str","neutral accent and habits","strongly keep the speaker's accent, rhythm and habits")].filter(Boolean).join(", ");
+}
+async function synth(parts,speechConfig){
+  const extra=tone();
+  if(extra) parts=parts.map(x=>({...x,speech_metadata:{...x.speech_metadata,style:[x.speech_metadata?.style,extra].filter(Boolean).join(", ")}}));
+  const out=await call($("model").value,{contents:[{role:"user",parts}],generationConfig:{responseModalities:["AUDIO"],speechConfig}});
+  const data=out.find(p=>p.inlineData)?.inlineData;
+  if(!data) throw new Error("No audio came back. Try again.");
+  const url=URL.createObjectURL(new Blob([Uint8Array.from(atob(data.data),c=>c.charCodeAt(0))],{type:"audio/wav"}));
+  ttsSegs=null;
+  lastAudio=Uint8Array.from(atob(data.data),c=>c.charCodeAt(0));
+  $("player").src=url;
+  $("player").hidden=$("wav").hidden=false;
+  await autoSounds();
+}
+let lastAudio=null,ttsSegs=null;
+const cache=new Map(),mini=new Audio();
+mini.controls=true;mini.className="mini";
+function playAt(button,url){
+  button.after(mini);mini.src=url;
+  mini.play().catch(()=>{});
+}
+async function quick(name,language,button){
+  const id=name+"|"+language;
+  if(!cache.has(id)){
+    const out=await call("gemini-3.8-flash-lite-tts",{contents:[{role:"user",parts:[{text:samples[language]}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:vc(name)}});
+    const data=out.find(p=>p.inlineData)?.inlineData;
+    if(!data) throw new Error("No audio came back. Try again.");
+    cache.set(id,URL.createObjectURL(new Blob([Uint8Array.from(atob(data.data),c=>c.charCodeAt(0))],{type:"audio/wav"})));
+  }
+  playAt(button,cache.get(id));
+}
+const samples={Bangla:"নমস্কার, আমার কণ্ঠ এমন শোনায়।",English:"Hello, this is how my voice sounds.",Hindi:"नमस्ते, मेरी आवाज़ ऐसी है।",Arabic:"مرحبا، هكذا يبدو صوتي.",Urdu:"سلام، میری آواز ایسی ہے۔",Spanish:"Hola, así suena mi voz.",French:"Bonjour, voici ma voix."};
+const guess=t=>/[\u0980-\u09FF]/.test(t)?"Bangla":/[\u0900-\u097F]/.test(t)?"Hindi":/[ٹڈڑںھہے]/.test(t)?"Urdu":/[\u0600-\u06FF]/.test(t)?"Arabic":/[¿¡ñ]/i.test(t)?"Spanish":/[çœèêà]/i.test(t)?"French":"English";
+for(const [button,select] of [["pre1","voice"],["pre2","voice2"]])
+  $(button).onclick=()=>run($(button),$("s1"),()=>quick($(select).value,$("lang").value||guess($("text").value),$(button)));
+
+$("speak").onclick=()=>run($("speak"),$("s1"),async()=>{
+  const text=$("text").value.trim();
+  if(!text) throw new Error("Type something to speak.");
+  let parts=[],config=vc($("voice").value);
+  const gender=/\[\s*(female|male|woman|man)\s*\]|^\s*(female|male)\s*[:：]/im;
+  if(gender.test(text)){
+    const pick=g=>$("gender").value===g?$("voice").value:voices[g].includes($("voice2").value)?$("voice2").value:voices[g][0];
+    const split=/(\[\s*(?:female|male|woman|man)\s*\]|^[ \t]*(?:female|male)[ \t]*[:：])/im;
+    let who=$("gender").value;
+    for(const piece of text.split(split)){
+      const m=piece.match(gender);
+      if(m){who=/^(female|woman)$/i.test(m[1]||m[2])?"Female":"Male";continue}
+      for(const line of piece.split("\n"))
+        for(const part of toParts(line)) parts.push({...part,speech_metadata:{...part.speech_metadata,speaker:who}});
+    }
+    const used=[...new Set(parts.map(x=>x.speech_metadata.speaker))];
+    if(used.length===1){
+      config=vc(pick(used[0]));
+      parts.forEach(x=>delete x.speech_metadata.speaker);
+    } else config={multiSpeakerVoiceConfig:{speakerVoiceConfigs:used.map(g=>({speaker:g,...vc(pick(g))}))}};
+  } else if($("two").checked){
+    let who="A";
+    for(let line of text.split("\n")){
+      const m=line.match(/^\s*([AB])\s*[:：]\s*(.*)$/i);
+      if(m){who=m[1].toUpperCase();line=m[2]}
+      for(const part of toParts(line)){
+        part.speech_metadata={...part.speech_metadata,speaker:who};
+        parts.push(part);
+      }
+    }
+    config={multiSpeakerVoiceConfig:{speakerVoiceConfigs:[{speaker:"A",...vc($("voice").value)},{speaker:"B",...vc($("voice2").value)}]}};
+  } else parts=toParts(text);
+  if(!parts.length) throw new Error("Add some words to speak along with the tags.");
+  const chosen=$("lang").value;
+  if(chosen) parts=parts.map(x=>({...x,speech_metadata:{...x.speech_metadata,style:[x.speech_metadata?.style,"speaking "+chosen].filter(Boolean).join(", ")}}));
+  if(config.multiSpeakerVoiceConfig?.speakerVoiceConfigs.some(x=>!Object.values(voices).flat().includes(x.voiceConfig.prebuiltVoiceConfig.voiceName)))
+    throw new Error("★ voices work with one speaker only. For two speakers, pick one of the 30 multilingual voices.");
+  await synth(parts,config);
+});
+
+const loaded=new Map();
+const sampleUrl=n=>"https://firebase.google.com/static/docs/ai-logic/audio/voices/chirp3-hd-"+(n==="Aoede"?"aoeda":n.toLowerCase())+".wav";
+for(const list of document.querySelectorAll(".pick")) list.addEventListener("toggle",()=>{
+  if(!list.open) return;
+  for(const name of Object.values(voices).flat()) if(!loaded.has(name)){
+    const a=new Audio();a.preload="auto";a.src=sampleUrl(name);loaded.set(name,a);
+  }
+});
+for(const n of [1,2]){
+  const search=document.createElement("input"),none=document.createElement("p");
+  search.type="search";search.placeholder="Search name, language, male or female";search.setAttribute("aria-label","Search voices");
+  none.textContent="No voice matches that search.";none.hidden=true;
+  let only="";
+  const filters=document.createElement("div");filters.className="row";
+  for(const choice of ["All","Female","Male"]){
+    const b=document.createElement("button");
+    b.textContent=choice;b.setAttribute("aria-pressed",choice==="All");
+    b.onclick=()=>{only=choice==="All"?"":choice;[...filters.children].forEach(x=>x.setAttribute("aria-pressed",x===b));search.oninput()};
+    filters.append(b);
+  }
+  search.oninput=()=>{
+    const terms=search.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let found=0;
+    for(const row of $("list"+n).querySelectorAll(".voice")){
+      const words=(row.dataset.find).toLowerCase().split(/[^\p{L}\p{M}-]+/u);
+      row.hidden=(only&&row.dataset.gender!==only)||!terms.every(t=>words.some(w=>w.startsWith(t)));
+      if(!row.hidden) found++;
+    }
+    none.hidden=found>0;
+  };
+  const head=document.createElement("div");head.className="head";head.append(filters,search);
+  $("list"+n).append(head,none);
+  for(const [g,list] of Object.entries(info)) for(const item of list.split(",")){
+    const [name,tone]=item.split(" "),row=document.createElement("div"),label=document.createElement("span");
+    row.className="row voice";row.dataset.gender=g;
+    label.textContent=name+" · "+g+" voice · "+tone+" · Bangla, English + more";
+    row.dataset.find=label.textContent+" "+Object.keys(langs).join(" ")+" বাংলা Bengali";
+    const preview=document.createElement("button"),use=document.createElement("button");
+    preview.textContent="▶ Preview";use.textContent="Use";
+    preview.onclick=()=>{
+      const language=$("lang").value;
+      if(language&&language!=="English"){run(preview,$("s1"),()=>quick(name,language,preview));return}
+      playAt(preview,sampleUrl(name));
+    };
+    use.onclick=()=>{
+      if(n===1){$("gender").value=g;fill();$("voice").value=name}
+      else $("voice2").value=name;
+      $("chosen"+n).textContent=name+" ("+g+" voice)";
+      $("list"+n).parentElement.open=false;
+    };
+    row.append(label,preview,use);$("list"+n).append(row);
+  }
+}
+
+const codes={Bangla:["bn-BD","bn-IN"],English:["en-US","en-GB"],Hindi:["hi-IN"],Arabic:["ar-XA","ar-EG"],Urdu:["ur-PK","ur-IN"],Spanish:["es-ES","es-US"],French:["fr-FR"]};
+const chooseFirst=()=>{
+  const g=$("gender").value;
+  [...$("list1").querySelectorAll("button")].find(b=>b.textContent===g)?.click();
+  [...$("list1").querySelectorAll(".voice")].find(r=>!r.hidden)?.lastElementChild.click();
+};
+$("gender").onchange=()=>{fill();chooseFirst()};
+
+let request=0;
+async function suggest(){
+  const language=$("lang").value,key=$("key").value.trim(),mine=++request;
+  $("list1").querySelectorAll(".native").forEach(r=>r.remove());
+  chooseFirst();
+  if(!language) return;
+  if(!key){$("s1").textContent="Paste your API key to load "+language+" voices.";return}
+  $("s1").textContent="Loading "+language+" voices…";
+  try{
+    const query=new URLSearchParams(codes[language].map(c=>["language_code",c]));
+    const r=await fetch("https://generativelanguage.googleapis.com/v1beta/voices?"+query,{headers:{"x-goog-api-key":key}});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error?.message||"Could not load voices.");
+    if(mine!==request) return;
+    const found=(d.voices||[]).filter(v=>/^(female|male)$/i.test(v.gender||"")&&codes[language].includes(v.language_code));
+    let after=$("list1").querySelector("p");
+    for(const v of found){
+      const g=v.gender.toLowerCase()==="female"?"Female":"Male",name=v.display_name||v.id;
+      const row=document.createElement("div"),label=document.createElement("span"),preview=document.createElement("button"),use=document.createElement("button");
+      row.className="row voice native";row.dataset.gender=g;
+      label.textContent="★ "+name+" · "+g+" voice · "+language+" ("+v.language_code+")";
+      row.dataset.find=label.textContent.replace(/[()★]/g," ")+" "+(language==="Bangla"?"বাংলা Bengali":"");
+      preview.textContent="▶ Preview";use.textContent="Use";
+      preview.onclick=()=>run(preview,$("s1"),()=>quick(v.id,language,preview));
+      use.onclick=()=>{
+        $("gender").value=g;fill();$("voice").add(new Option(name,v.id));$("voice").value=v.id;
+        $("chosen1").textContent=name+" ("+g+" voice, "+language+")";
+        $("list1").parentElement.open=false;
+      };
+      row.append(label,preview,use);after.after(row);after=row;
+    }
+    $("list1").querySelector("input").oninput();
+    chooseFirst();
+    $("s1").textContent=found.length?found.length+" "+language+" voices listed first.":"No "+language+" library voices found. The 30 multilingual voices still work.";
+  }catch(e){$("s1").textContent=e.message}
+}
+$("lang").onchange=suggest;
+$("key").onchange=suggest;
+
+let segs=[],sourceUrl="",pcm=null,job=0,dlFrom="tts";
+const clock=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+async function decode(blob,rate){
+  const b=await new OfflineAudioContext(1,1,rate).decodeAudioData(await blob.arrayBuffer());
+  const out=new Float32Array(b.length);
+  for(let c=0;c<b.numberOfChannels;c++) b.getChannelData(c).forEach((v,i)=>out[i]+=v/b.numberOfChannels);
+  return out;
+}
+function wavBlob(x,rate){
+  const v=new DataView(new ArrayBuffer(44+x.length*2)),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,"RIFF");v.setUint32(4,36+x.length*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,x.length*2,true);
+  x.forEach((s,i)=>v.setInt16(44+i*2,Math.max(-1,Math.min(1,s))*32767,true));
+  return new Blob([v],{type:"audio/wav"});
+}
+const b64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(",")[1]);r.onerror=no;r.readAsDataURL(blob)});
+function draw(){
+  const c=$("wave"),g=c.getContext("2d"),a=$("source"),done=a.currentTime/a.duration||0;
+  g.clearRect(0,0,c.width,c.height);
+  if(!pcm) return;
+  const css=getComputedStyle(document.documentElement),step=Math.floor(pcm.length/175)||1;
+  for(let i=0;i<175;i++){
+    let m=0;for(let j=i*step;j<(i+1)*step;j+=16) m=Math.max(m,Math.abs(pcm[j]||0));
+    g.fillStyle=css.getPropertyValue(i/175<done?"--accent":"--line");
+    g.fillRect(i*4,32-m*30,3,Math.max(2,m*60));
+  }
+}
+async function load(f){
+  if(!f) return;
+  const mine=++job;segs=[];pcm=null;$("result").hidden=true;$("s2").textContent="";
+  URL.revokeObjectURL(sourceUrl);sourceUrl=URL.createObjectURL(f);
+  $("source").src=sourceUrl;$("caption").textContent="";$("preview").hidden=false;draw();
+  try{const x=await decode(f,16000);if(mine===job){pcm=x;draw()}}catch(e){}
+}
+let picked=null;
+const choose=f=>{picked=f;load(f)};
+$("file").onchange=()=>choose($("file").files[0]);
+for(const ev of ["dragover","dragleave","drop"]) $("drop").addEventListener(ev,e=>{
+  e.preventDefault();$("drop").classList.toggle("over",ev==="dragover");
+  if(ev==="drop") choose(e.dataTransfer.files[0]);
+});
+$("wave").onclick=e=>{const a=$("source");if(a.duration)a.currentTime=e.offsetX/$("wave").clientWidth*a.duration};
+function render(){
+  $("cues").replaceChildren(...segs.map(x=>{
+    const row=document.createElement("div"),t=document.createElement("button"),w=document.createElement("span");
+    row.className="cue";t.textContent=clock(x.start);t.style.cssText="width:auto;margin:0";
+    w.textContent=x.text;w.contentEditable="true";w.dir="auto";w.oninput=()=>{x.text=w.textContent;show()};
+    t.onclick=()=>{$("source").currentTime=x.start;$("source").play()};
+    row.append(t,w);return row;
+  }));
+  $("result").hidden=!segs.length;show();
+}
+$("source").ontimeupdate=()=>{
+  const now=$("source").currentTime,i=segs.findIndex(x=>now>=x.start&&now<x.end);
+  $("caption").textContent=i<0?"":segs[i].text;
+  [...$("cues").children].forEach((b,n)=>b.classList.toggle("on",n===i));
+  draw();
+};
+// cut long audio near quiet points so words are not split
+function split(x,rate){
+  const out=[];let from=0;
+  while(x.length-from>50*rate){
+    let best=from+45*rate,low=Infinity;
+    for(let i=from+38*rate;i<from+48*rate;i+=rate/10){
+      let e=0;for(let j=i;j<i+rate/5;j++) e+=Math.abs(x[j]);
+      if(e<low){low=e;best=i+rate/10}
+    }
+    out.push([from,best]);from=best;
+  }
+  out.push([from,x.length]);return out;
+}
+async function ask(audio,language,think=true){
+  const config={responseMimeType:"application/json",responseSchema:{type:"ARRAY",items:{type:"OBJECT",properties:{start:{type:"NUMBER"},end:{type:"NUMBER"},text:{type:"STRING"}},required:["start","end","text"]}}};
+  if(think) config.thinkingConfig={thinkingLevel:"low"};
+  try{
+    const parts=await call("gemini-3.8-flash",{contents:[{parts:[audio,{text:`Transcribe this audio in its original language. ${language?"The language is "+language+". ":""}Return short subtitle segments with start and end in seconds. Return [] if there is no speech.`}]}],generationConfig:config});
+    return JSON.parse(parts.filter(p=>!p.thought).map(p=>p.text||"").join(""));
+  }catch(e){
+    if(/Nothing came back/.test(e.message)) return [];
+    if(think&&/thinking/i.test(e.message)) return ask(audio,language,false);
+    throw e;
+  }
+}
+// the simplest possible request, used when the faster method fails
+async function plain(audio,language){
+  const parts=await call("gemini-3.8-flash",{contents:[{parts:[audio,{text:`Transcribe this audio in its original language. ${language?"The language is "+language+". ":""}Return a JSON array of short subtitle segments: [{"start":seconds,"end":seconds,"text":"..."}].`}]}],generationConfig:{responseMimeType:"application/json"}});
+  return JSON.parse(parts.map(p=>p.text||"").join(""));
+}
+async function transcribe(x,language,onPart){
+  const chunks=split(x,16000),results=[];let next=0,done=0,failed=false;
+  const worker=async()=>{
+    while(next<chunks.length&&!failed){
+      const n=next++,[a,b]=chunks[n],offset=a/16000,length=(b-a)/16000;
+      const audio={inlineData:{mimeType:"audio/wav",data:await b64(wavBlob(x.subarray(a,b),16000))}};
+      let got;
+      try{got=await ask(audio,language)}
+      catch(e){
+        await new Promise(ok=>setTimeout(ok,4000));
+        try{got=await ask(audio,language)}catch(again){failed=true;throw again}
+      }
+      results[n]=got.map(s=>({start:offset+Math.min(s.start,length),end:offset+Math.min(s.end,length),text:s.text}));
+      onPart(results.flat(),++done,chunks.length);
+    }
+  };
+  await Promise.all([worker(),worker()]);
+  return results.flat();
+}
+const stamp=(s,sep)=>{const t=Math.round(s*1000),p=(n,l=2)=>String(n).padStart(l,"0");
+  return `${p(Math.floor(t/3600000))}:${p(Math.floor(t/60000)%60)}:${p(Math.floor(t/1000)%60)}${sep}${p(t%1000,3)}`};
+const cues=sep=>segs.map((x,i)=>`${i+1}\n${stamp(x.start,sep)} --> ${stamp(x.end,sep)}\n${x.text}\n`).join("\n");
+const make={
+  TXT:()=>segs.map(x=>x.text).join("\n"),
+  SRT:()=>cues(","),
+  VTT:()=>"WEBVTT\n\n"+cues("."),
+  CSV:()=>"\ufeffstart,end,text\n"+segs.map(x=>`${x.start},${x.end},"${x.text.replace(/"/g,'""')}"`).join("\n"),
+  JSON:()=>JSON.stringify(segs,null,2)
+};
+const show=()=>$("out").value=make[$("type").value]();
+$("type").onchange=()=>{if(segs.length)show()};
+function saveBlob(blob,name){
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
+}
+const openDownload=from=>{dlFrom=from;$("s3").textContent="";$("dl").showModal()};
+$("wav").onclick=()=>openDownload("tts");
+$("save").onclick=()=>openDownload("stt");
+$("close").onclick=()=>$("dl").close();
+function toMp3(wav){
+  if(!window.lamejs) throw new Error("MP3 tool did not load. Check your internet or choose WAV.");
+  const view=new DataView(wav.buffer);
+  let at=12;
+  while(String.fromCharCode(...wav.slice(at,at+4))!=="data") at+=8+view.getUint32(at+4,true);
+  const pcm=new Int16Array(wav.slice(at+8).buffer);
+  const encoder=new lamejs.Mp3Encoder(1,view.getUint32(24,true),128),chunks=[];
+  for(let i=0;i<pcm.length;i+=1152) chunks.push(encoder.encodeBuffer(pcm.subarray(i,i+1152)));
+  chunks.push(encoder.flush());
+  return new Blob(chunks,{type:"audio/mpeg"});
+}
+const build={...make};
+$("get").onclick=()=>run($("get"),$("s3"),async()=>{
+  const want=[...document.querySelectorAll(".checks input:checked")].map(c=>c.value);
+  if(!want.length) throw new Error("Tick at least one format.");
+  const tts=dlFrom==="tts",source=tts?new Blob([lastAudio],{type:"audio/wav"}):picked,base=tts?"speech":picked.name.replace(/\.[^.]+$/,"");
+  const needText=want.some(f=>f!=="mp3"&&f!=="wav");
+  if(needText&&tts&&!ttsSegs){
+    $("s3").textContent="Timing the subtitles…";
+    const audio=lastAudio,got=await transcribe(await decode(source,16000),$("lang").value,()=>{});
+    if(audio!==lastAudio) throw new Error("The speech changed. Download again.");
+    ttsSegs=got;
+  }
+  const list=tts?ttsSegs:segs,files=[];
+  if(needText&&!list?.length) throw new Error("No subtitles yet. Transcribe first.");
+  for(const f of want){
+    let data;
+    if(f==="mp3"||f==="wav"){
+      if(!tts&&picked.name.toLowerCase().endsWith("."+f)) data=picked;
+      else if(tts&&f==="wav") data=layers.length?await mix():source;
+      else{
+        const wav=tts?(layers.length?await mix():source):wavBlob(await decode(picked,44100),44100);
+        data=f==="wav"?wav:toMp3(new Uint8Array(await wav.arrayBuffer()));
+      }
+    } else {
+      const keep=segs;segs=list;
+      try{data=new Blob([build[f.toUpperCase()]()])}finally{segs=keep}
+    }
+    files.push([base+"."+f,data]);
+  }
+  if(files.length===1) return saveBlob(files[0][1],files[0][0]);
+  if(!window.JSZip) throw new Error("ZIP tool did not load. Tick one format at a time.");
+  const zip=new JSZip();files.forEach(([n,d])=>zip.file(n,d));
+  saveBlob(await zip.generateAsync({type:"blob"}),base+".zip");
+});
+for(const n of [1,2]) $("tab"+n).onclick=()=>{
+  $("tts").hidden=n!==1;$("stt").hidden=n!==2;
+  $("tab1").setAttribute("aria-pressed",n===1);$("tab2").setAttribute("aria-pressed",n===2);
+};
+for(const id of ["stab","sim","str"]) $(id).oninput=()=>$(id+"v").textContent=$(id).value;
+$("reset").onclick=()=>["stab","sim","str"].forEach(id=>{$(id).value=50;$(id).oninput()});
+$("clone").onclick=()=>run($("clone"),$("s4"),async()=>{
+  const key=$("key").value.trim(),a=$("ref").files[0],c=$("consent").files[0];
+  if(!key) throw new Error("Paste your API key at the top first.");
+  if(!a||!c) throw new Error("Choose both recordings.");
+  const pack=async f=>({mime_type:"audio/wav",data:await b64(wavBlob(await decode(f,24000),24000))});
+  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/voices",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
+    body:JSON.stringify({store:false,voice:{model:$("model").value,type:"replicated",replicated:{source_audio:await pack(a),consent_audio:await pack(c)}}})});
+  const d=await r.json();
+  if(!r.ok) throw new Error(d.error?.message||"Cloning failed ("+r.status+").");
+  const id=d.key||d.voice?.key||d.id||d.voice?.id;
+  if(!id) throw new Error("No voice came back. Try again.");
+  $("voice").add(new Option("My cloned voice",id));$("voice").value=id;$("chosen1").textContent="My cloned voice";
+});
+async function upload(file,type){
+  const key=$("key").value.trim(),base="https://generativelanguage.googleapis.com";
+  if(!key) throw new Error("Paste your API key at the top first.");
+  $("s2").textContent="Uploading…";
+  const start=await fetch(base+"/upload/v1beta/files",{method:"POST",headers:{"x-goog-api-key":key,"Content-Type":"application/json",
+    "X-Goog-Upload-Protocol":"resumable","X-Goog-Upload-Command":"start","X-Goog-Upload-Header-Content-Length":file.size,"X-Goog-Upload-Header-Content-Type":type},
+    body:JSON.stringify({file:{display_name:"audio"}})});
+  const url=start.headers.get("x-goog-upload-url");
+  if(!start.ok||!url) throw new Error("Upload could not start ("+start.status+").");
+  const sent=await fetch(url,{method:"POST",headers:{"X-Goog-Upload-Offset":"0","X-Goog-Upload-Command":"upload, finalize"},body:file});
+  if(!sent.ok) throw new Error("Upload failed ("+sent.status+").");
+  let info=(await sent.json()).file;
+  while(info.state==="PROCESSING"){
+    $("s2").textContent="Processing the upload…";
+    await new Promise(ok=>setTimeout(ok,3000));
+    info=await (await fetch(base+"/v1beta/"+info.name,{headers:{"x-goog-api-key":key}})).json();
+  }
+  if(info.state!=="ACTIVE") throw new Error("Google could not process this file.");
+  return {fileData:{mimeType:type,fileUri:info.uri}};
+}
+
+$("trans").onclick=()=>run($("trans"),$("s2"),async()=>{
+  const f=picked;
+  if(!f) throw new Error("Choose an audio file first.");
+  const mine=job,language=$("heard").value,began=Date.now();
+  segs=[];render();$("s2").textContent="Transcribing…";$("bar").value=0;$("bar").hidden=false;
+  try{
+    let x=pcm;
+    if(!x) x=await decode(f,16000).catch(()=>null);
+    let why="";
+    if(x) await transcribe(x,language,(part,done,total)=>{
+      if(mine!==job) return;
+      segs=part;render();$("bar").value=done/total;
+      $("s2").textContent=`${done} of ${total} parts ready (${Math.round((Date.now()-began)/1000)} s)`;
+    }).catch(e=>why=e.message);
+    if(!x||why){
+      $("s2").textContent=why?"Trying again as one request… ("+why+")":"Transcribing…";
+      const type=f.type||"audio/mpeg";
+      const all=await plain(f.size<=14e6?{inlineData:{mimeType:type,data:await b64(f)}}:await upload(f,type),language).catch(e=>{throw new Error("Could not transcribe: "+(e.message==="Failed to fetch"?"the browser could not reach Google. Open this file directly in Chrome or Edge and check your internet.":e.message))});
+      if(mine===job){segs=all;render()}
+    }
+    if(mine===job&&!segs.length) throw new Error("No speech was found in this file.");
+  }finally{$("bar").hidden=true}
+});
+// editor on the left, settings on the right
+const editor=document.createElement("div"),panel=document.createElement("div"),count=document.createElement("p");
+editor.className="editor";panel.className="settings";count.id="count";
+const tagRow=$("moods").parentElement;
+const main_=[$("tts").querySelector("h2"),$("text"),count,tagRow,tagRow.nextElementSibling,$("speak"),$("player"),$("wav"),$("s1")];
+panel.append(...[...$("tts").children].filter(el=>!main_.includes(el)));
+editor.append(...main_);$("tts").append(editor,panel);
+const tally=()=>count.textContent=$("text").value.length+" characters";
+$("text").addEventListener("input",tally);$("moods").addEventListener("change",tally);tally();
+// background sounds: built-ins are synthesised here, so they need no files or licences
+const RATE=44100,layers=[];
+function make_sound(seconds,fn){
+  const x=new Float32Array(seconds*RATE);let low=0;
+  for(let i=0;i<x.length;i++){const n=Math.random()*2-1;low+=(n-low)*.03;x[i]=fn(i/RATE,n,low)}
+  return x;
+}
+const hit=(t,every,decay)=>Math.exp(-(t%every)*decay),sine=(f,t)=>Math.sin(2*Math.PI*f*t);
+const builtins={
+  "Footsteps":()=>make_sound(6,(t,n,l)=>(l*2.5+n*.08)*hit(t,.6,22)),
+  "Rain":()=>make_sound(8,(t,n,l)=>(n-l)*.18+(Math.random()<.001?n*.6:0)),
+  "Wind":()=>make_sound(8,(t,n,l)=>l*(1.2+.8*sine(.25,t))),
+  "Ocean waves":()=>make_sound(8,(t,n,l)=>(l*2+n*.05)*(.15+Math.pow(sine(.125,t),2))),
+  "Birds":()=>make_sound(6,t=>{const u=t%1.5;return u<.45&&u%.15<.09?sine(2800+9000*(u%.15),t)*.25*Math.sin(Math.PI*(u%.15)/.09):0}),
+  "Clock ticking":()=>make_sound(4,(t,n)=>n*hit(t,1,300)*.6),
+  "Heartbeat":()=>make_sound(4,t=>sine(55,t)*(hit(t,1,18)+(t%1>.25?Math.exp(-(t%1-.25)*20):0)*.7)*.8),
+  "Thunder":()=>make_sound(5,(t,n,l)=>l*5*Math.exp(-t*.8)*Math.min(1,t*8)),
+  "Fire crackling":()=>make_sound(6,(t,n,l)=>l*.8+(Math.random()<.0004?n:0)),
+  "Water stream":()=>make_sound(6,(t,n,l)=>(n-l)*.1*(1+.4*sine(3,t)*sine(.7,t))),
+  "Car engine":()=>make_sound(5,(t,n,l)=>(sine(55,t)+sine(82,t)*.5)*.25+l),
+  "Crickets":()=>make_sound(4,t=>t%.8<.3?sine(4300,t)*Math.max(0,sine(30,t))*.15:0),
+  "Applause":()=>make_sound(5,(t,n,l)=>(n-l)*(Math.random()<.05?.7:.05)),
+  "Phone ringing":()=>make_sound(4,t=>t%2<1?(sine(440,t)+sine(480,t))*.2:0),
+  "Bell":()=>make_sound(3,t=>(sine(660,t)+sine(1320,t)*.4)*Math.exp(-t*2)*.4),
+  "Door knock":()=>make_sound(2,(t,n,l)=>t<1.2?(sine(140,t)*.6+l)*hit(t,.4,30):0)
+};
+const box=document.createElement("details");box.className="pick";box.open=true;
+box.innerHTML=`<summary>Background sounds</summary>
+<label>Add a built-in sound<select id="fx"><option value="">Choose a sound</option></select></label>
+<label>Or add your own sound or music<input type="file" id="own" accept="audio/*" multiple></label>
+<div id="layers"></div><button id="mixplay">Preview mix</button><audio id="mixed" controls hidden></audio><p id="s5" role="status"></p>`;
+editor.append(box);
+const mine={};
+box.querySelector("summary").insertAdjacentHTML("afterend",'<label><input type="checkbox" id="auto" checked style="width:auto"> Add sounds automatically from my script</label>');
+for(const name in builtins) $("fx").add(new Option(name));
+function addLayer(name,data,loop,extra={}){
+  const layer={data,volume:.3,start:0,loop,...extra},row=document.createElement("div");
+  row.className="voice";
+  row.innerHTML=`<strong></strong><label>Volume<input type="range" min="0" max="100" value="30"></label><label>Starts at (seconds)<input type="number" min="0" step="0.5" value="0"></label><label><input type="checkbox" style="width:auto"> Repeat until the voice ends</label><button>Remove</button>`;
+  row.querySelector("strong").textContent=name;
+  const [volume,start,again]=row.querySelectorAll("input");again.checked=loop;
+  volume.oninput=()=>layer.volume=volume.value/100;
+  start.oninput=()=>{const v=Math.min(600,Math.max(0,+start.value||0));if(layer.end)layer.end+=v-layer.start;layer.start=v};
+  again.onchange=()=>layer.loop=again.checked;
+  row.querySelector("button").onclick=()=>{layers.splice(layers.indexOf(layer),1);row.remove()};
+  volume.value=Math.round(layer.volume*100);start.value=layer.start;
+  layer.row=row;
+  layers.push(layer);$("layers").append(row);
+}
+$("fx").onchange=()=>{const n=$("fx").value;if(n)addLayer(n,builtins[n](),n!=="Door knock");$("fx").value=""};
+$("own").onchange=async()=>{
+  for(const f of $("own").files){
+    try{const data=await decode(f,RATE),name=f.name.replace(/\.[^.]+$/,"");mine[name]=data;addLayer(name,data,false)}
+    catch(e){$("s5").textContent="Could not read "+f.name+". Try an MP3 or WAV file."}
+  }
+  $("own").value="";
+};
+async function mix(){
+  const voice=lastAudio?await decode(new Blob([lastAudio]),RATE):null;
+  const length=voice?voice.length:Math.max(10*RATE,...layers.map(l=>l.start*RATE+l.data.length));
+  const ctx=new OfflineAudioContext(1,Math.ceil(length),RATE);
+  const play=(data,volume,start,loop,end)=>{
+    const b=ctx.createBuffer(1,data.length,RATE);b.copyToChannel(data,0);
+    const src=ctx.createBufferSource(),gain=ctx.createGain();
+    src.buffer=b;src.loop=loop;gain.gain.value=volume;src.connect(gain).connect(ctx.destination);src.start(start);if(end) src.stop(end);
+  };
+  if(voice) play(voice,1,0,false);
+  layers.forEach(l=>play(l.data,l.volume,l.start,l.loop,l.end));
+  return wavBlob((await ctx.startRendering()).getChannelData(0),RATE);
+}
+$("mixplay").onclick=()=>run($("mixplay"),$("s5"),async()=>{
+  if(!layers.length) throw new Error("Add a sound first.");
+  URL.revokeObjectURL($("mixed").src);
+  $("mixed").src=URL.createObjectURL(await mix());$("mixed").hidden=false;
+  $("mixed").play().catch(()=>{});
+});
+async function autoSounds(){
+  layers.filter(l=>l.auto).forEach(l=>{l.row.remove();layers.splice(layers.indexOf(l),1)});
+  $("s5").textContent="";
+  const audio=lastAudio,script=$("text").value;
+  if($("auto").checked) try{
+    $("s1").textContent="Choosing background sounds…";
+    const voice=await decode(new Blob([audio]),16000),wav=wavBlob(voice,16000),seconds=voice.length/16000;
+    const part=wav.size<=14e6?{inlineData:{mimeType:"audio/wav",data:await b64(wav)}}:await upload(wav,"audio/wav");
+    const names=[...new Set([...Object.keys(builtins),...Object.keys(mine)])];
+    const out=await call("gemini-3.8-flash",{contents:[{parts:[part,{text:`You are a sound designer. The audio is a voice-over of this script:\n${script}\n\nPick background sounds only where the script clearly calls for them (an action, place or weather it describes, in any language). Time each one to the words in the audio, in seconds. Use only these sounds: ${names.join(", ")}. Return [] if none fit.`}]}],
+      generationConfig:{responseMimeType:"application/json",responseSchema:{type:"ARRAY",items:{type:"OBJECT",properties:{sound:{type:"STRING",enum:names},start:{type:"NUMBER"},end:{type:"NUMBER"},volume:{type:"NUMBER",description:"0.1 to 0.4"}},required:["sound","start","end","volume"]}}}});
+    if(audio!==lastAudio) return;
+    for(const c of JSON.parse(out.map(x=>x.text||"").join(""))){
+      const data=mine[c.sound]||builtins[c.sound]?.();
+      const start=Math.max(0,Math.min(c.start,seconds)),end=Math.min(seconds,Math.max(c.end,start+1));
+      if(data) addLayer(c.sound,data,true,{start,end,volume:Math.max(.1,Math.min(.4,c.volume)),auto:true});
+    }
+    const added=layers.filter(l=>l.auto).length;
+    $("s5").textContent=added?added+" sounds added from your script.":"No sounds in this script needed adding.";
+    if(layers.length) $("player").src=URL.createObjectURL(await mix());
+  }catch(e){$("s5").textContent="Speech is ready, but sounds could not be added: "+e.message}
+  $("player").play().catch(()=>{});
+}
+</script>
+</body>
+</html>
