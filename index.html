@@ -444,19 +444,6 @@ $("source").ontimeupdate=()=>{
   [...$("cues").children].forEach((b,n)=>b.classList.toggle("on",n===i));
   draw();
 };
-// cut long audio near quiet points so words are not split
-function split(x,rate){
-  const out=[];let from=0;
-  while(x.length-from>50*rate){
-    let best=from+45*rate,low=Infinity;
-    for(let i=from+38*rate;i<from+48*rate;i+=rate/10){
-      let e=0;for(let j=i;j<i+rate/5;j++) e+=Math.abs(x[j]);
-      if(e<low){low=e;best=i+rate/10}
-    }
-    out.push([from,best]);from=best;
-  }
-  out.push([from,x.length]);return out;
-}
 async function ask(audio,language,think=true){
   const config={responseMimeType:"application/json",responseSchema:{type:"ARRAY",items:{type:"OBJECT",properties:{start:{type:"NUMBER"},end:{type:"NUMBER"},text:{type:"STRING"}},required:["start","end","text"]}}};
   if(think) config.thinkingConfig={thinkingLevel:"low"};
@@ -474,24 +461,10 @@ async function plain(audio,language){
   const parts=await call("gemini-3.8-flash",{contents:[{parts:[audio,{text:`Transcribe this audio in its original language. ${language?"The language is "+language+". ":""}Return a JSON array of short subtitle segments: [{"start":seconds,"end":seconds,"text":"..."}].`}]}],generationConfig:{responseMimeType:"application/json"}});
   return JSON.parse(parts.map(p=>p.text||"").join(""));
 }
-async function transcribe(x,language,onPart){
-  const chunks=split(x,16000),results=[];let next=0,done=0,failed=false;
-  const worker=async()=>{
-    while(next<chunks.length&&!failed){
-      const n=next++,[a,b]=chunks[n],offset=a/16000,length=(b-a)/16000;
-      const audio={inlineData:{mimeType:"audio/wav",data:await b64(wavBlob(x.subarray(a,b),16000))}};
-      let got;
-      try{got=await ask(audio,language)}
-      catch(e){
-        await new Promise(ok=>setTimeout(ok,4000));
-        try{got=await ask(audio,language)}catch(again){failed=true;throw again}
-      }
-      results[n]=got.map(s=>({start:offset+Math.min(s.start,length),end:offset+Math.min(s.end,length),text:s.text}));
-      onPart(results.flat(),++done,chunks.length);
-    }
-  };
-  await Promise.all([worker(),worker()]);
-  return results.flat();
+async function transcribe(blob,language){
+  const type=blob.type||"audio/mpeg";
+  const audio=blob.size<=14e6?{inlineData:{mimeType:type,data:await b64(blob)}}:await upload(blob,type);
+  return ask(audio,language).catch(()=>plain(audio,language));
 }
 const stamp=(s,sep)=>{const t=Math.round(s*1000),p=(n,l=2)=>String(n).padStart(l,"0");
   return `${p(Math.floor(t/3600000))}:${p(Math.floor(t/60000)%60)}:${p(Math.floor(t/1000)%60)}${sep}${p(t%1000,3)}`};
@@ -531,7 +504,7 @@ $("get").onclick=()=>run($("get"),$("s3"),async()=>{
   const needText=want.some(f=>f!=="mp3"&&f!=="wav");
   if(needText&&tts&&!ttsSegs){
     $("s3").textContent="Timing the subtitles…";
-    const audio=lastAudio,got=await transcribe(await decode(source,16000),$("lang").value,()=>{});
+    const audio=lastAudio,got=await transcribe(wavBlob(await decode(source,16000),16000),$("lang").value);
     if(audio!==lastAudio) throw new Error("The speech changed. Download again.");
     ttsSegs=got;
   }
@@ -600,25 +573,18 @@ async function upload(file,type){
 $("trans").onclick=()=>run($("trans"),$("s2"),async()=>{
   const f=picked;
   if(!f) throw new Error("Choose an audio file first.");
-  const mine=job,language=$("heard").value,began=Date.now();
-  segs=[];render();$("s2").textContent="Transcribing…";$("bar").value=0;$("bar").hidden=false;
+  const mine=job,began=Date.now();
+  segs=[];render();$("bar").removeAttribute("value");$("bar").hidden=false;
+  const tick=setInterval(()=>$("s2").textContent=`Transcribing the whole file… ${Math.round((Date.now()-began)/1000)} s`,1000);
+  $("s2").textContent="Transcribing the whole file…";
   try{
-    let x=pcm;
-    if(!x) x=await decode(f,16000).catch(()=>null);
-    let why="";
-    if(x) await transcribe(x,language,(part,done,total)=>{
-      if(mine!==job) return;
-      segs=part;render();$("bar").value=done/total;
-      $("s2").textContent=`${done} of ${total} parts ready (${Math.round((Date.now()-began)/1000)} s)`;
-    }).catch(e=>why=e.message);
-    if(!x||why){
-      $("s2").textContent=why?"Trying again as one request… ("+why+")":"Transcribing…";
-      const type=f.type||"audio/mpeg";
-      const all=await plain(f.size<=14e6?{inlineData:{mimeType:type,data:await b64(f)}}:await upload(f,type),language).catch(e=>{throw new Error("Could not transcribe: "+(e.message==="Failed to fetch"?"the browser could not reach Google. Open this file directly in Chrome or Edge and check your internet.":e.message))});
-      if(mine===job){segs=all;render()}
-    }
-    if(mine===job&&!segs.length) throw new Error("No speech was found in this file.");
-  }finally{$("bar").hidden=true}
+    const all=await transcribe(f,$("heard").value);
+    if(mine!==job) return;
+    if(!all.length) throw new Error("No speech was found in this file.");
+    segs=all;render();
+  }catch(e){
+    throw e.message==="Failed to fetch"?new Error("Could not reach Google. Check your internet and open this file in Chrome or Edge."):e;
+  }finally{clearInterval(tick);$("bar").hidden=true}
 });
 // editor on the left, settings on the right
 const editor=document.createElement("div"),panel=document.createElement("div"),count=document.createElement("p");
